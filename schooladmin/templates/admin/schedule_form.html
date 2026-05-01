@@ -1,0 +1,42 @@
+{% extends 'admin/dashboard.html' %}
+{% block admin_content %}
+
+<h2>Расписание</h2>
+
+<form method="post">
+{% csrf_token %}
+
+<select name="class_id">
+    {% for c in classes %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+    {% endfor %}
+</select>
+
+<select name="subject_id">
+    {% for s in subjects %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+    {% endfor %}
+</select>
+
+<select name="teacher_id">
+    {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.user.username }}</option>
+    {% endfor %}
+</select>
+
+<select name="weekday">
+    <option value="1">Понедельник</option>
+    <option value="2">Вторник</option>
+    <option value="3">Среда</option>
+    <option value="4">Четверг</option>
+    <option value="5">Пятница</option>
+    <option value="6">Суббота</option>
+</select>
+
+<input type="number" name="lesson_number" placeholder="Номер урока">
+
+<button>Сохранить</button>
+
+</form>
+
+{% endblock %}

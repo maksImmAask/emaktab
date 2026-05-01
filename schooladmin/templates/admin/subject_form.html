@@ -1,0 +1,16 @@
+{% extends 'admin/dashboard.html' %}
+{% block admin_content %}
+
+<form method="post">
+{% csrf_token %}
+
+<input type="text"
+       name="name"
+       placeholder="Название предмета"
+       value="{{ obj.name|default:'' }}">
+
+<button>Сохранить</button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'admin/dashboard.html' %}
+{% block admin_content %}
+
+<h2>Класс</h2>
+
+<form method="post">
+{% csrf_token %}
+<input type="text" name="name" value="{{ obj.name|default:'' }}">
+<button>Сохранить</button>
+</form>
+
+{% endblock %}

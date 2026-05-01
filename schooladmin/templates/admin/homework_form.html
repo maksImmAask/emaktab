@@ -1,0 +1,25 @@
+{% extends 'admin/dashboard.html' %}
+{% block admin_content %}
+
+<h2>📚 Создать домашнее задание</h2>
+
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+
+<select name="schedule_id">
+    {% for s in schedules %}
+        <option value="{{ s.id }}">
+            {{ s.school_class }} - {{ s.subject }}
+        </option>
+    {% endfor %}
+</select>
+
+<textarea name="description" placeholder="Описание"></textarea>
+
+<input type="file" name="file">
+
+<button>Сохранить</button>
+
+</form>
+
+{% endblock %}

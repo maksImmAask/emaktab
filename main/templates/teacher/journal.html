@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>📘 Журнал</h2>
+
+<p>Класс: {{ schedule.school_class.name }}</p>
+<p>Предмет: {{ schedule.subject.name }}</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <table border="1" width="100%" cellpadding="10">
+        <tr>
+            <th>Ученик</th>
+            <th>Оценка (1–10)</th>
+        </tr>
+
+        {% for student in students %}
+        <tr>
+            <td>{{ student.user.username }}</td>
+            <td>
+                <input type="number"
+                       name="grade_{{ student.id }}"
+                       min="1" max="10">
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    <button type="submit">💾 Сохранить оценки</button>
+</form>
+
+{% endblock %}

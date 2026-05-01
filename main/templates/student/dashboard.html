@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .grades-slider {
+    display: inline-flex;
+    flex-wrap: nowrap;   /* 🔥 важно */
+    gap: 12px;
+    overflow-x: auto;
+    padding: 10px 0;
+    flex-direction: column;
+}
+.hw-item {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #eee;
+}
+
+.hw-subject {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.hw-desc {
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 6px;
+}
+
+.hw-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.hw-date {
+    font-size: 11px;
+    color: #888;
+}
+
+.hw-file {
+    font-size: 12px;
+    text-decoration: none;
+    color: #2563eb;
+}
+
+.hw-file:hover {
+    text-decoration: underline;
+}
+.grade-circle {
+    min-width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: 4px solid;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: white;
+    font-weight: bold;
+    flex-shrink: 0;  /* 🔥 не сжимается */
+}
+.grades-grid {
+    padding: 1;
+}
+.flexflex1 {
+    flex: 1;
+}
+/* цвета */
+.grade-circle.green {
+    border-color: #22c55e;
+}
+
+.grade-circle.yellow {
+    border-color: #facc15;
+}
+
+.grade-circle.red {
+    border-color: #ef4444;
+}
+
+.grade-value {
+    font-size: 20px;
+}
+
+.grade-date {
+    font-size: 11px;
+    color: #666;
+}
+</style>
+<h1>🎓 Кабинет ученика</h1>
+
+<div class="info-row">
+    <p>👤 {{ student.user.username }}</p>
+    <p>🏫 Класс: {{ student.school_class.name }}</p>
+</div>
+
+<hr>
+
+<h2>📅 Расписание на неделю</h2>
+
+<div class="schedule-grid">
+
+    {% for day, lessons in schedule_by_day.items %}
+        <div class="day-card {% if day == today %}active-day{% endif %}">
+
+            <h3>{{ day }}</h3>
+
+            {% if lessons %}
+                {% for lesson in lessons %}
+                    <div class="lesson-item">
+                        <div>
+                            <b>{{ lesson.lesson_number }} урок</b> — {{ lesson.subject.name }}
+                        </div>
+
+                        <div class="lesson-time">
+                            {{ lesson.time }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">Нет уроков</p>
+            {% endif %}
+
+        </div>
+    {% endfor %}
+
+</div>
+
+<hr>
+
+<h2>📝 Домашние задания</h2>
+
+<div class="schedule-grid">
+
+    {% for day, items in homework_by_day.items %}
+        <div class="day-card">
+
+            <h3>{{ day }}</h3>
+
+            {% if items %}
+                {% for hw in items %}
+                    <div class="lesson-item">
+
+                        <div>
+                            <b>{{ hw.schedule.subject.name }}</b>
+                        </div>
+
+                        <div style="font-size: 13px; margin: 5px 0;">
+                            {{ hw.description|truncatechars:60 }}
+                        </div>
+
+                        {% if hw.file %}
+                            <a href="{{ hw.file.url }}"
+                               class="btn-outline-primary"
+                               download>
+                                📎 Скачать
+                            </a>
+                        {% endif %}
+
+                        <div class="lesson-time">
+                            {{ hw.created_at|date:"d.m" }}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">Нет домашки</p>
+            {% endif %}
+
+        </div>
+    {% endfor %}
+
+</div>
+<hr>
+<h2>📊 Мои оценки</h2>
+
+{% for subject, items in grades_by_subject.items %}
+<div class="grade-subject">
+
+    <div class="grades-slider">
+
+        {% for g in items %}
+            <div class="grade-circle 
+                {% if g.value >= 8 %}
+                    green
+                {% elif g.value >= 5 %}
+                    yellow
+                {% else %}
+                    red
+                {% endif %}
+            ">
+                <div class="grade-value">{{ g.value }}</div>
+                <div class="grade-date">
+                    {{ g.date|date:"D" }}
+                </div>
+            </div>
+            <h5>{{ subject }}</h5>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% empty %}
+<p class="empty">Оценок нет</p>
+{% endfor %}
+
+{% endblock %}

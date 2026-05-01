@@ -1,0 +1,31 @@
+{% extends 'admin/dashboard.html' %}
+
+{% block title %}Оценки{% endblock %}
+
+{% block admin_content %}
+<h2>Оценки</h2>
+
+<a class="a secondary" href="{% url 'grade_create' %}">Добавить оценку</a>
+<table>
+<tr>
+<td>Ученик</td>
+<td>Предмет</td>
+<td>Учитель</td>
+<td>Оценка</td>
+<td>Действия</td>
+</tr>
+
+{% for g in grades %}
+<tr>
+<td>{{ g.student.user.username }}</td>
+<td>{{ g.subject.name }}</td>
+<td>{{ g.teacher.user.username }}</td>
+<td>{{ g.value }}</td>
+<td>
+    <a class="a" href="{% url 'grade_update' g.pk %}">Редактировать</a>
+    <a class="a danger" href="{% url 'grade_delete' g.pk %}">Удалить</a>
+</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

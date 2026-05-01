@@ -1,0 +1,123 @@
+{% extends 'admin/dashboard.html' %}
+
+{% block title %}Посещаемость{% endblock %}
+
+{% block admin_content %}
+
+<h2 class="mb-4">📊 Посещаемость</h2>
+
+<!-- 🔍 ФИЛЬТР -->
+<form method="get" class="row g-2 mb-4">
+
+    <div class="col-md-3">
+        <input type="text"
+               name="search"
+               class="form-control"
+               placeholder="Имя ученика"
+               value="{{ request.GET.search }}">
+    </div>
+
+    <div class="col-md-3">
+        <select name="class" class="form-select">
+            <option value="">Все классы</option>
+            {% for c in classes %}
+                <option value="{{ c.id }}"
+                {% if request.GET.class == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input type="date"
+               name="date"
+               class="form-control"
+               value="{{ request.GET.date }}">
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">
+            🔍 Фильтр
+        </button>
+    </div>
+
+</form>
+
+<!-- 📊 СТАТИСТИКА -->
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-0 p-3">
+            <h6 class="text-muted">✅ Пришли</h6>
+            <h3 class="text-success">{{ stats.present }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-0 p-3">
+            <h6 class="text-muted">❌ Отсутствуют</h6>
+            <h3 class="text-danger">{{ stats.absent }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-0 p-3">
+            <h6 class="text-muted">⏰ Опоздали</h6>
+            <h3 class="text-warning">{{ stats.late }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- 📋 ТАБЛИЦА -->
+<div class="table-responsive">
+<table class="table table-hover table-bordered align-middle">
+
+    <thead class="table-light">
+        <tr>
+            <th>Ученик</th>
+            <th>Класс</th>
+            <th>Предмет</th>
+            <th>Дата</th>
+            <th>Статус</th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for a in attendance %}
+    <tr>
+        <td><strong>{{ a.student.user.username }}</strong></td>
+
+        <td>
+            <span class="badge bg-secondary">
+                {{ a.student.school_class.name }}
+            </span>
+        </td>
+
+        <td>{{ a.schedule.subject.name }}</td>
+        <td>{{ a.date }}</td>
+
+        <td>
+            {% if a.status == 'present' %}
+                <span class="badge bg-success">Пришёл</span>
+            {% elif a.status == 'absent' %}
+                <span class="badge bg-danger">Отсутствует</span>
+            {% elif a.status == 'late' %}
+                <span class="badge bg-warning text-dark">Опоздал</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5" class="text-center text-muted">
+            Нет данных
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+
+</table>
+</div>
+
+{% endblock %}

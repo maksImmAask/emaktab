@@ -1,0 +1,33 @@
+{% extends 'admin/dashboard.html' %}
+{% block admin_content %}
+
+<h2>Оценка</h2>
+
+<form method="post">
+{% csrf_token %}
+
+<select name="student_id">
+    {% for s in students %}
+        <option value="{{ s.id }}">{{ s.user.username }}</option>
+    {% endfor %}
+</select>
+
+<select name="subject_id">
+    {% for s in subjects %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+    {% endfor %}
+</select>
+
+<select name="teacher_id">
+    {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.user.username }}</option>
+    {% endfor %}
+</select>
+
+<input type="number" name="value" min="1" max="5">
+
+<button>Сохранить</button>
+
+</form>
+
+{% endblock %}

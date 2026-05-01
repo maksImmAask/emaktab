@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>📝 Домашнее задание</h2>
+
+<p>Класс: {{ schedule.school_class.name }}</p>
+<p>Предмет: {{ schedule.subject.name }}</p>
+
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+
+<textarea name="description" placeholder="Описание дз"></textarea>
+
+<input type="file" name="file">
+
+<button>Создать ДЗ</button>
+
+</form>
+
+{% endblock %}

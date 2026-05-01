@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+    <style>
+        .card1 {
+            border-radius: 12px;
+            text-align: center;
+            padding: 40px;
+            margin:auto;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        a {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 20px;
+            border: 1px solid #333;
+        }
+
+
+    </style>
+<div class="card1">
+    {% if user.is_authenticated %}
+        <h1>Добро пожаловать, {{ user.username }}!</h1>
+        {% if user.profile.role == 'teacher' %}
+            <a href="{% url 'teacher_dashboard' %}">👨‍🏫 Кабинет учителя</a>
+        {% elif user.profile.role == 'student' %}
+            <a href="{% url 'student_dashboard' %}">👩‍🎓 Кабинет ученика</a>
+        {% elif user.profile.role == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}">🛠️ Кабинет администратора</a>
+        {% endif %}
+        <a href="{% url 'logout' %}">🚪 Выйти</a>
+    {% else %}
+        <h1>Добро пожаловать!</h1>
+        <a href="{% url 'login' %}">Войти</a>
+        <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
+
+</div>
+{% endblock %}

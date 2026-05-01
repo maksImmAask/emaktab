@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% block content %}
+
+<h2 class="mb-3">📊 Посещаемость</h2>
+
+<p><b>Класс:</b> {{ schedule.school_class.name }}</p>
+<p><b>Предмет:</b> {{ schedule.subject.name }}</p>
+
+<form method="get" class="mb-3 d-flex gap-2">
+    <input type="date" name="date" class="form-control w-auto"
+           value="{{ request.GET.date }}">
+    <button class="btn btn-primary">🔍 Поиск</button>
+</form>
+
+{% if no_lesson %}
+    <div class="alert alert-warning">
+        ❌ В выбранный день урока не было
+    </div>
+{% endif %}
+
+<form method="POST">
+{% csrf_token %}
+
+<div class="table-responsive">
+<table class="table table-bordered text-center align-middle">
+
+    <thead class="table-light">
+        <tr>
+            <th>Ученик</th>
+
+            {% for d in dates %}
+                <th>
+                    {{ d|date:"d.m" }}
+                    {% if d == today %}
+                        <br><small>(сегодня)</small>
+                    {% endif %}
+                </th>
+            {% endfor %}
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for student in students %}
+    <tr>
+        <td class="text-start">
+            {{ student.user.username }}
+        </td>
+
+        {% for d in dates %}
+        <td>
+
+            {% if d == today %}
+                {% with status=attendance_map|get_item:student.id|get_item:d %}
+                <select name="status_{{ student.id }}" class="form-select form-select-sm">
+
+                    <option value="">—</option>
+                    <option value="present" {% if status == 'present' %}selected{% endif %}>П</option>
+                    <option value="absent" {% if status == 'absent' %}selected{% endif %}>Н</option>
+                    <option value="late" {% if status == 'late' %}selected{% endif %}>Б</option>
+
+                </select>
+                {% endwith %}
+            {% else %}
+                {% with status=attendance_map|get_item:student.id|get_item:d %}
+                {% if status == 'present' %}
+                    <span class="badge bg-success">П</span>
+                {% elif status == 'absent' %}
+                    <span class="badge bg-danger">Н</span>
+                {% elif status == 'late' %}
+                    <span class="badge bg-warning text-dark">Б</span>
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+                {% endwith %}
+            {% endif %}
+
+        </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+
+</table>
+</div>
+
+<br>
+
+<button class="btn btn-primary">💾 Сохранить</button>
+
+</form>
+
+{% endblock %}
