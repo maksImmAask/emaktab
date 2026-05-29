@@ -1,61 +1,52 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate, logout
-from django.contrib import messages
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+from django.contrib.auth import authenticate, login, logout
 
-from main.models import Student, Teacher
-
-from .forms import RegisterForm
+from .serializers import RegisterSerializer
 from .models import Profile
 
+
+@api_view(['POST'])
 def register_view(request):
-    if request.method == 'POST':
-        form = RegisterForm(request.POST)
 
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.set_password(form.cleaned_data['password'])
-            user.save()
+    serializer = RegisterSerializer(data=request.data)
 
-            profile, _ = Profile.objects.get_or_create(user=user)
-            profile.role = form.cleaned_data['role']
-            profile.save()
+    if serializer.is_valid():
+        serializer.save()
+        return Response(
+            {"message": "User created"},
+            status=status.HTTP_201_CREATED
+        )
 
-            role = profile.role
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-            if role == 'student':
-                Student.objects.create(
-                    user=user,
-                    school_class=form.cleaned_data['school_class']
-                )
-            else:
-                Teacher.objects.create(user=user)
-            
-            messages.success(request, 'Аккаунт создан!')
-            return redirect('login')
 
-    else:
-        form = RegisterForm()
-
-    return render(request, 'accounts/register.html', {'form': form})
+@api_view(['POST'])
 def login_view(request):
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
 
-        user = authenticate(request, username=username, password=password)
+    username = request.data.get('username')
+    password = request.data.get('password')
 
-        if user:
-            login(request, user)
+    user = authenticate(username=username, password=password)
 
-            profile, _ = Profile.objects.get_or_create(user=user)
-            role = profile.role
+    if user:
+        login(request, user)
 
-            return redirect('main')
-        else:
-            messages.error(request, 'Неверный логин или пароль')
+        profile, _ = Profile.objects.get_or_create(user=user)
 
-    return render(request, 'accounts/login.html')
+        return Response({
+            "message": "Logged in",
+            "role": profile.role
+        })
 
+    return Response(
+        {"error": "Invalid credentials"},
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+@api_view(['POST'])
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return Response({"message": "Logged out"})

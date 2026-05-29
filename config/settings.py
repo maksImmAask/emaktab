@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles','accounts.apps.AccountsConfig',
     'schooladmin',
     "debug_toolbar",
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
