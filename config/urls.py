@@ -7,8 +7,7 @@ from main.views import main_view
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
-    path('', main_view, name='main'),
-    path('main/', include('main.urls')),
+    path('', include('main.urls')),
     path('schooladmin/', include('schooladmin.urls')),
     path("__debug__/", include(debug_toolbar.urls)),
 ]

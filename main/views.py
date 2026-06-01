@@ -1,6 +1,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-
+from django.shortcuts import get_object_or_404
+from rest_framework import status
 from .models import (
     Student,
     Teacher,
@@ -22,76 +23,467 @@ from .serializers import (
     SchoolClassSerializer,
     SubjectSerializer
 )
-
 @api_view(['GET'])
 def main_view(request):
-    return Response({"message": "API is working"})
-
-
-@api_view(['GET'])
+    return Response({
+        "message": "API is working"
+    })
+@api_view(['GET', 'POST'])
 def students_list(request):
-    students = Student.objects.all()
-    serializer = StudentSerializer(students, many=True)
-    return Response(serializer.data)
+
+    if request.method == 'GET':
+        serializer = StudentSerializer(Student.objects.all(), many=True)
+        return Response(serializer.data)
+
+    serializer = StudentSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-@api_view(['GET'])
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def student_detail(request, pk):
+
+    student = get_object_or_404(Student, id=pk)
+
+    if request.method == 'GET':
+        return Response(StudentSerializer(student).data)
+
+    if request.method == 'PUT':
+        serializer = StudentSerializer(student, data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = StudentSerializer(
+            student,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    student.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['GET', 'POST'])
 def teachers_list(request):
-    teachers = Teacher.objects.all()
-    serializer = TeacherSerializer(teachers, many=True)
-    return Response(serializer.data)
+
+    if request.method == 'GET':
+        serializer = TeacherSerializer(Teacher.objects.all(), many=True)
+        return Response(serializer.data)
+
+    serializer = TeacherSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    return Response(serializer.errors)
 
 
-@api_view(['GET'])
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def teacher_detail(request, pk):
+
+    teacher = get_object_or_404(Teacher, id=pk)
+
+    if request.method == 'GET':
+        return Response(TeacherSerializer(teacher).data)
+
+    if request.method == 'PUT':
+        serializer = TeacherSerializer(teacher, data=request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = TeacherSerializer(
+            teacher,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    teacher.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['GET', 'POST'])
 def classes_list(request):
-    classes = SchoolClass.objects.all()
-    serializer = SchoolClassSerializer(classes, many=True)
-    return Response(serializer.data)
+
+    if request.method == 'GET':
+        serializer = SchoolClassSerializer(
+            SchoolClass.objects.all(),
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = SchoolClassSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors)
 
 
-@api_view(['GET'])
-def subjects_list(request):
-    subjects = Subject.objects.all()
-    serializer = SubjectSerializer(subjects, many=True)
-    return Response(serializer.data)
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def class_detail(request, pk):
 
-@api_view(['GET'])
-def schedule_list(request):
-    schedule = Schedule.objects.all()
-    serializer = ScheduleSerializer(schedule, many=True)
-    return Response(serializer.data)
-
-
-@api_view(['GET'])
-def homework_list(request):
-    homework = Homework.objects.all().order_by('-created_at')
-    serializer = HomeworkSerializer(homework, many=True)
-    return Response(serializer.data)
-
-@api_view(['GET'])
-def grades_list(request):
-    grades = Grade.objects.all()
-    serializer = GradeSerializer(grades, many=True)
-    return Response(serializer.data)
-
-
-@api_view(['GET'])
-def attendance_list(request):
-    attendance = Attendance.objects.all()
-    serializer = AttendanceSerializer(attendance, many=True)
-    return Response(serializer.data)
-
-
-@api_view(['GET'])
-def student_dashboard_api(request, student_id):
-
-    student = Student.objects.get(id=student_id)
-
-    schedule = Schedule.objects.filter(
-        school_class=student.school_class
+    school_class = get_object_or_404(
+        SchoolClass,
+        id=pk
     )
 
-    return Response({
-        "student": StudentSerializer(student).data,
-        "schedule": ScheduleSerializer(schedule, many=True).data
-    })
+    if request.method == 'GET':
+        return Response(
+            SchoolClassSerializer(school_class).data
+        )
+
+    if request.method == 'PUT':
+        serializer = SchoolClassSerializer(
+            school_class,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = SchoolClassSerializer(
+            school_class,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    school_class.delete()
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['GET', 'POST'])
+def subjects_list(request):
+
+    if request.method == 'GET':
+        serializer = SubjectSerializer(
+            Subject.objects.all(),
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = SubjectSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors)
+
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def subject_detail(request, pk):
+
+    subject = get_object_or_404(
+        Subject,
+        id=pk
+    )
+
+    if request.method == 'GET':
+        return Response(
+            SubjectSerializer(subject).data
+        )
+
+    if request.method == 'PUT':
+        serializer = SubjectSerializer(
+            subject,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = SubjectSerializer(
+            subject,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    subject.delete()
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
+@api_view(['GET', 'POST'])
+def schedule_list(request):
+
+    if request.method == 'GET':
+        serializer = ScheduleSerializer(
+            Schedule.objects.all(),
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = ScheduleSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors)
+
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def schedule_detail(request, pk):
+
+    schedule = get_object_or_404(
+        Schedule,
+        id=pk
+    )
+
+    if request.method == 'GET':
+        return Response(
+            ScheduleSerializer(schedule).data
+        )
+
+    if request.method == 'PUT':
+        serializer = ScheduleSerializer(
+            schedule,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = ScheduleSerializer(
+            schedule,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    schedule.delete()
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
+@api_view(['GET', 'POST'])
+def homework_list(request):
+
+    if request.method == 'GET':
+        serializer = HomeworkSerializer(
+            Homework.objects.all().order_by('-created_at'),
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = HomeworkSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors)
+
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def homework_detail(request, pk):
+
+    homework = get_object_or_404(
+        Homework,
+        id=pk
+    )
+
+    if request.method == 'GET':
+        return Response(
+            HomeworkSerializer(homework).data
+        )
+
+    if request.method == 'PUT':
+        serializer = HomeworkSerializer(
+            homework,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = HomeworkSerializer(
+            homework,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    homework.delete()
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
+@api_view(['GET', 'POST'])
+def grades_list(request):
+
+    if request.method == 'GET':
+        serializer = GradeSerializer(
+            Grade.objects.all(),
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = GradeSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors)
+
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def grade_detail(request, pk):
+
+    grade = get_object_or_404(
+        Grade,
+        id=pk
+    )
+
+    if request.method == 'GET':
+        return Response(
+            GradeSerializer(grade).data
+        )
+
+    if request.method == 'PUT':
+        serializer = GradeSerializer(
+            grade,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = GradeSerializer(
+            grade,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    grade.delete()
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
+@api_view(['GET', 'POST'])
+def attendance_list(request):
+
+    if request.method == 'GET':
+        serializer = AttendanceSerializer(
+            Attendance.objects.all(),
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = AttendanceSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors)
+
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def attendance_detail(request, pk):
+
+    attendance = get_object_or_404(
+        Attendance,
+        id=pk
+    )
+
+    if request.method == 'GET':
+        return Response(
+            AttendanceSerializer(attendance).data
+        )
+
+    if request.method == 'PUT':
+        serializer = AttendanceSerializer(
+            attendance,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    if request.method == 'PATCH':
+        serializer = AttendanceSerializer(
+            attendance,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors)
+
+    attendance.delete()
+
+    return Response(status=status.HTTP_204_NO_CONTENT)
