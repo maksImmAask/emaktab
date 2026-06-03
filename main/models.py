@@ -12,6 +12,7 @@ class Student(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     school_class = models.ForeignKey(
         SchoolClass,
+        default=None,
         on_delete=models.CASCADE,
         related_name='students'
     )

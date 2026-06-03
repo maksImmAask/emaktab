@@ -35,7 +35,7 @@ def students_list(request):
         serializer = StudentSerializer(Student.objects.all(), many=True)
         return Response(serializer.data)
 
-    serializer = StudentSerializer(data=request.data)
+    serializer = StudentSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -84,7 +84,7 @@ def teachers_list(request):
         serializer = TeacherSerializer(Teacher.objects.all(), many=True)
         return Response(serializer.data)
 
-    serializer = TeacherSerializer(data=request.data)
+    serializer = TeacherSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -136,7 +136,7 @@ def classes_list(request):
         )
         return Response(serializer.data)
 
-    serializer = SchoolClassSerializer(data=request.data)
+    serializer = SchoolClassSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -197,7 +197,7 @@ def subjects_list(request):
         )
         return Response(serializer.data)
 
-    serializer = SubjectSerializer(data=request.data)
+    serializer = SubjectSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -257,7 +257,7 @@ def schedule_list(request):
         )
         return Response(serializer.data)
 
-    serializer = ScheduleSerializer(data=request.data)
+    serializer = ScheduleSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -317,7 +317,7 @@ def homework_list(request):
         )
         return Response(serializer.data)
 
-    serializer = HomeworkSerializer(data=request.data)
+    serializer = HomeworkSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -377,7 +377,7 @@ def grades_list(request):
         )
         return Response(serializer.data)
 
-    serializer = GradeSerializer(data=request.data)
+    serializer = GradeSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
@@ -437,7 +437,7 @@ def attendance_list(request):
         )
         return Response(serializer.data)
 
-    serializer = AttendanceSerializer(data=request.data)
+    serializer = AttendanceSerializer(data=request.data, many=True)
 
     if serializer.is_valid():
         serializer.save()
