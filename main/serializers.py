@@ -1,28 +1,50 @@
 from rest_framework import serializers
 from .models import *
 
+
 class SchoolClassListSerializer(serializers.ListSerializer):
     def create(self, validated_data):
         classes = [SchoolClass(**item) for item in validated_data]
         return SchoolClass.objects.bulk_create(classes)
-class SchoolClassSerializer(serializers.HyperlinkedModelSerializer):
+
+
+class SchoolClassSerializer(serializers.ModelSerializer):
+
+    def validate_name(self, value):
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError(
+                "Название класса слишком короткое"
+            )
+        return value
+
     class Meta:
         model = SchoolClass
-        fields = ['url', 'id', 'name']
+        fields = '__all__'
         list_serializer_class = SchoolClassListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
+
+
 class StudentListSerializer(serializers.ListSerializer):
     def create(self, validated_data):
         students = [Student(**item) for item in validated_data]
         return Student.objects.bulk_create(students)
-class StudentSerializer(serializers.HyperlinkedModelSerializer):
+
+
+class StudentSerializer(serializers.ModelSerializer):
+
+    def validate(self, attrs):
+        user = attrs.get('user')
+
+        if self.instance is None and Student.objects.filter(user=user).exists():
+            raise serializers.ValidationError(
+                "Этот пользователь уже является учеником"
+            )
+
+        return attrs
+
     class Meta:
         model = Student
-        fields = ['url', 'id', 'school_class', 'user']
+        fields = '__all__'
         list_serializer_class = StudentListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
 
 
 class TeacherListSerializer(serializers.ListSerializer):
@@ -31,13 +53,22 @@ class TeacherListSerializer(serializers.ListSerializer):
         return Teacher.objects.bulk_create(teachers)
 
 
-class TeacherSerializer(serializers.HyperlinkedModelSerializer):
+class TeacherSerializer(serializers.ModelSerializer):
+
+    def validate(self, attrs):
+        user = attrs.get('user')
+
+        if self.instance is None and Teacher.objects.filter(user=user).exists():
+            raise serializers.ValidationError(
+                "Этот пользователь уже является учителем"
+            )
+
+        return attrs
+
     class Meta:
         model = Teacher
-        fields = ['url', 'id', 'user']
+        fields = '__all__'
         list_serializer_class = TeacherListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
 
 
 class SubjectListSerializer(serializers.ListSerializer):
@@ -46,13 +77,19 @@ class SubjectListSerializer(serializers.ListSerializer):
         return Subject.objects.bulk_create(subjects)
 
 
-class SubjectSerializer(serializers.HyperlinkedModelSerializer):
+class SubjectSerializer(serializers.ModelSerializer):
+
+    def validate_name(self, value):
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError(
+                "Название предмета слишком короткое"
+            )
+        return value
+
     class Meta:
         model = Subject
-        fields = ['url', 'id', 'name']
+        fields = '__all__'
         list_serializer_class = SubjectListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
 
 
 class ScheduleListSerializer(serializers.ListSerializer):
@@ -61,13 +98,26 @@ class ScheduleListSerializer(serializers.ListSerializer):
         return Schedule.objects.bulk_create(schedules)
 
 
-class ScheduleSerializer(serializers.HyperlinkedModelSerializer):
+class ScheduleSerializer(serializers.ModelSerializer):
+
+    def validate_weekday(self, value):
+        if value not in [1, 2, 3, 4, 5, 6]:
+            raise serializers.ValidationError(
+                "День недели должен быть от 1 до 6"
+            )
+        return value
+
+    def validate_lesson_number(self, value):
+        if value < 1 or value > 10:
+            raise serializers.ValidationError(
+                "Номер урока должен быть от 1 до 10"
+            )
+        return value
+
     class Meta:
         model = Schedule
-        fields = ['url', 'id', 'school_class', 'subject', 'teacher', 'weekday', 'lesson_number']
+        fields = '__all__'
         list_serializer_class = ScheduleListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
 
 
 class HomeworkListSerializer(serializers.ListSerializer):
@@ -76,13 +126,19 @@ class HomeworkListSerializer(serializers.ListSerializer):
         return Homework.objects.bulk_create(homeworks)
 
 
-class HomeworkSerializer(serializers.HyperlinkedModelSerializer):
+class HomeworkSerializer(serializers.ModelSerializer):
+
+    def validate_description(self, value):
+        if len(value.strip()) < 5:
+            raise serializers.ValidationError(
+                "Описание домашнего задания слишком короткое"
+            )
+        return value
+
     class Meta:
         model = Homework
-        fields = ['url', 'id', 'description', 'created_at', 'schedule']
+        fields = '__all__'
         list_serializer_class = HomeworkListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
 
 
 class GradeListSerializer(serializers.ListSerializer):
@@ -91,13 +147,19 @@ class GradeListSerializer(serializers.ListSerializer):
         return Grade.objects.bulk_create(grades)
 
 
-class GradeSerializer(serializers.HyperlinkedModelSerializer):
+class GradeSerializer(serializers.ModelSerializer):
+
+    def validate_value(self, value):
+        if value < 1 or value > 5:
+            raise serializers.ValidationError(
+                "Оценка должна быть от 1 до 5"
+            )
+        return value
+
     class Meta:
         model = Grade
-        fields = ['url', 'id', 'student', 'subject', 'value', 'date']
+        fields = '__all__'
         list_serializer_class = GradeListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
 
 
 class AttendanceListSerializer(serializers.ListSerializer):
@@ -106,10 +168,23 @@ class AttendanceListSerializer(serializers.ListSerializer):
         return Attendance.objects.bulk_create(attendance_records)
 
 
-class AttendanceSerializer(serializers.HyperlinkedModelSerializer):
+class AttendanceSerializer(serializers.ModelSerializer):
+
+    def validate_status(self, value):
+        allowed_statuses = [
+            'present',
+            'absent',
+            'late'
+        ]
+
+        if value not in allowed_statuses:
+            raise serializers.ValidationError(
+                "Недопустимый статус посещаемости"
+            )
+
+        return value
+
     class Meta:
         model = Attendance
-        fields = ['url', 'id', 'student', 'schedule', 'date', 'status']
+        fields = '__all__'
         list_serializer_class = AttendanceListSerializer
-        def get_serializer_context(self):
-            return {'request': self.request}
