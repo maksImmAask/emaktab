@@ -1,8 +1,36 @@
 from django.urls import path
-from .views import register_view, login_view, logout_view
+
+from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
+from .views import (
+    RegisterView,
+    CustomTokenObtainPairView,
+    LogoutView,
+    MeView
+)
 
 urlpatterns = [
-    path('register/', register_view),
-    path('login/', login_view),
-    path('logout/', logout_view),
+    path(
+        'register/',
+        RegisterView.as_view()
+    ),
+
+    path('token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
+
+    # Проверка токена
+    path('token/verify/', TokenVerifyView.as_view(), name='token-verify'),
+
+    path(
+        'login/',
+        CustomTokenObtainPairView.as_view()
+    ),
+
+    path(
+        'logout/',
+        LogoutView.as_view()
+    ),
+
+    path(
+        'me/',
+        MeView.as_view()
+    ),
 ]

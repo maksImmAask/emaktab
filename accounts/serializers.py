@@ -1,32 +1,75 @@
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
-from .models import Profile
-from main.models import Student, Teacher
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
-class RegisterSerializer(serializers.Serializer):
-    username = serializers.CharField()
-    password = serializers.CharField(write_only=True)
-    role = serializers.ChoiceField(choices=['student', 'teacher', 'admin'])
-    school_class = serializers.CharField(required=False, allow_blank=True)
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(
+        write_only=True,
+        validators=[validate_password]
+    )
+
+    password2 = serializers.CharField(
+        write_only=True
+    )
+
+    class Meta:
+        model = User
+        fields = (
+            'username',
+            'email',
+            'first_name',
+            'last_name',
+            'password',
+            'password2'
+        )
+
+    def validate(self, attrs):
+        if attrs['password'] != attrs['password2']:
+            raise serializers.ValidationError(
+                "Пароли не совпадают"
+            )
+
+        return attrs
 
     def create(self, validated_data):
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            password=validated_data['password']
+        validated_data.pop('password2')
+
+        return User.objects.create_user(
+            **validated_data
         )
 
-        profile = Profile.objects.create(
-            user=user,
-            role=validated_data['role']
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            'id',
+            'username',
+            'email',
+            'first_name',
+            'last_name'
         )
 
-        if profile.role == 'student':
-            Student.objects.create(
-                user=user,
-                school_class=validated_data.get('school_class')
-            )
-        else:
-            Teacher.objects.create(user=user)
 
-        return user
+class CustomTokenObtainPairSerializer(
+    TokenObtainPairSerializer
+):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        token['username'] = user.username
+        token['email'] = user.email
+
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+
+        data['user'] = UserSerializer(
+            self.user
+        ).data
+
+        return data
