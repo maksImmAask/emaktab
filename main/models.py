@@ -1,5 +1,8 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
 
 class SchoolClass(models.Model):
     name = models.CharField(max_length=10)
@@ -19,6 +22,7 @@ class Student(models.Model):
 
     def __str__(self):
         return self.user.username
+
 
 class Teacher(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -64,16 +68,18 @@ class Schedule(models.Model):
 
     def __str__(self):
         return f"{self.school_class} - {self.subject} ({self.lesson_number})"
+
+
 class Homework(models.Model):
     schedule = models.ForeignKey(Schedule, on_delete=models.CASCADE)
     description = models.TextField()
 
     file = models.FileField(upload_to='homework_files/', blank=True, null=True)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"ДЗ: {self.schedule}"
+
 
 class Grade(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE)

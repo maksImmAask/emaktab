@@ -1,16 +1,29 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AbstractUser
 
 
-class Profile(models.Model):
+class User(AbstractUser):
+
     ROLE_CHOICES = (
-        ('student', 'Ученик'),
-        ('teacher', 'Учитель'),
-        ('admin', 'Администратор'),
+        ('admin', 'Admin'),
+        ('manager', 'Manager'),
+        ('user', 'User'),
     )
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    role = models.CharField(max_length=10, choices=ROLE_CHOICES)
+    role = models.CharField(
+        max_length=20,
+        choices=ROLE_CHOICES,
+        default='user'
+    )
 
-    def __str__(self):
-        return f"{self.user.username} - {self.role}"
+    @property
+    def is_admin_role(self):
+        return self.role == "admin"
+
+    @property
+    def is_manager_role(self):
+        return self.role in ["admin", "manager"]
+
+    @property
+    def is_user_role(self):
+        return self.role in ["admin", "manager", "user"]

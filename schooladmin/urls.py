@@ -12,11 +12,10 @@ urlpatterns = [
     path('subject/edit/<int:pk>/', views.subject_update, name='subject_update'),
     path('subject/delete/<int:pk>/', views.subject_delete, name='subject_delete'),
 
-    path('teacher/add/', views.teacher_create, name='teacher_create'),
+
     path('teacher/edit/<int:pk>/', views.teacher_update, name='teacher_update'),
     path('teacher/delete/<int:pk>/', views.teacher_delete, name='teacher_delete'),
 
-    path('student/add/', views.student_create, name='student_create'),
     path('student/edit/<int:pk>/', views.student_update, name='student_update'),
     path('student/delete/<int:pk>/', views.student_delete, name='student_delete'),
 

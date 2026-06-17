@@ -1,7 +1,9 @@
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
+User = get_user_model()
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -10,9 +12,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         validators=[validate_password]
     )
 
-    password2 = serializers.CharField(
-        write_only=True
-    )
+    password2 = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
@@ -22,23 +22,18 @@ class RegisterSerializer(serializers.ModelSerializer):
             'first_name',
             'last_name',
             'password',
-            'password2'
+            'password2',
+            'role'  
         )
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
-            raise serializers.ValidationError(
-                "Пароли не совпадают"
-            )
-
+            raise serializers.ValidationError("Пароли не совпадают")
         return attrs
 
     def create(self, validated_data):
         validated_data.pop('password2')
-
-        return User.objects.create_user(
-            **validated_data
-        )
+        return User.objects.create_user(**validated_data)
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -49,27 +44,26 @@ class UserSerializer(serializers.ModelSerializer):
             'username',
             'email',
             'first_name',
-            'last_name'
+            'last_name',
+            'role'  
         )
 
 
-class CustomTokenObtainPairSerializer(
-    TokenObtainPairSerializer
-):
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
 
         token['username'] = user.username
         token['email'] = user.email
+        token['role'] = user.role 
 
         return token
 
     def validate(self, attrs):
         data = super().validate(attrs)
 
-        data['user'] = UserSerializer(
-            self.user
-        ).data
+        data['user'] = UserSerializer(self.user).data
 
         return data

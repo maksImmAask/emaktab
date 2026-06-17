@@ -2,8 +2,6 @@ from datetime import date
 from django.db.models import Count
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.models import User
-from accounts.models import Profile
 
 from main.models import Attendance, ClassSubject, Grade, Homework, SchoolClass, Student, Teacher, Subject, Schedule
 
@@ -76,31 +74,6 @@ def subject_delete(request, pk):
 
 
 @login_required
-def teacher_create(request):
-    if not is_admin(request.user):
-        return redirect('main')
-
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-
-        user = User.objects.create_user(
-            username=username,
-            password=password
-        )
-
-        profile, _ = Profile.objects.get_or_create(user=user)
-        profile.role = 'teacher'
-        profile.save()
-
-        Teacher.objects.create(user=user)
-
-        return redirect('admin_dashboard')
-
-    return render(request, 'admin/teacher_form.html')
-
-
-@login_required
 def teacher_update(request, pk):
     if not is_admin(request.user):
         return redirect('main')
@@ -126,22 +99,6 @@ def teacher_delete(request, pk):
     teacher.user.delete()
     return redirect('admin_dashboard')
 
-@login_required
-def student_create(request):
-    classes = SchoolClass.objects.all()
-
-    if request.method == 'POST':
-        user = User.objects.create_user(
-            username=request.POST.get('username'),
-            password=request.POST.get('password')
-        )
-        Student.objects.create(
-            user=user,
-            school_class_id=request.POST.get('class_id')
-        )
-        return redirect('admin_dashboard')
-
-    return render(request, 'admin/student_form.html', {'classes': classes})
 
 
 @login_required
